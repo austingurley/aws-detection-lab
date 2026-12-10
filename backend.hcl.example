@@ -1,0 +1,3 @@
+bucket  = "soc-lab-tfstate-<ACCOUNT_ID>"
+region  = "us-east-2"
+profile = "<YOUR_AWS_PROFILE>"
