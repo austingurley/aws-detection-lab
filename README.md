@@ -1,5 +1,7 @@
 # AWS Detection Lab
 
+[![checks](https://github.com/austingurley/aws-detection-lab/actions/workflows/checks.yml/badge.svg)](https://github.com/austingurley/aws-detection-lab/actions/workflows/checks.yml)
+
 A cloud SOC lab built with Terraform and Python. It detects suspicious AWS activity, maps it to MITRE ATT&CK, and emails an alert. I tested it with simulated attacks and wrote up the [incident report](docs/incident-report-001.md).
 
 **Result:** all 5 detections fired. The 4 tested through the full pipeline alerted in 37 seconds to 2.5 minutes.
@@ -14,7 +16,7 @@ flowchart LR
   F --> D
 ```
 
-CloudTrail and its log group come from [`aws-security-foundation`](../aws-security-foundation).
+CloudTrail and its log group come from [`aws-security-foundation`](https://github.com/austingurley/aws-security-foundation).
 
 ## Detections
 
@@ -30,18 +32,26 @@ Times come from one test run and measure the CloudTrail event time to Lambda sen
 
 \* Tested with a synthetic event sent straight to Lambda, to avoid using the root login.
 
+## Example alert
+
+![Email alert for DET-003, CloudTrail logging changed](docs/screenshots/det-003-cloudtrail.png)
+
+The caller is redacted. All five alerts are in [`docs/screenshots`](docs/screenshots).
+
 ## Design decisions
 
 - **Custom rules instead of GuardDuty:** GuardDuty and Security Hub aren't available on this AWS plan, so I wrote the detections in Python.
 - **CloudWatch Logs instead of EventBridge:** IAM events occur in `us-east-1`, so EventBridge rules in `us-east-2` wouldn't see them. The multi-Region trail collects everything in one log group.
 - **Alert on failed tampering attempts:** trying to turn off logging is suspicious even when it doesn't work.
 - **Monitor the monitor:** alarms fire if the Lambda function errors or is throttled.
+- **Automated checks:** every push runs formatting, validation, unit tests and a Checkov security scan. [`.checkov.yaml`](.checkov.yaml) explains each skipped check.
 
 ## Known gaps
 
 - Creating a customer-managed policy with admin rights and attaching it under another name
 - Adding a user to a group that already has admin rights
 - Deleting the log group, subscription filter or Lambda function that the detections rely on
+- Events are lost if Lambda fails every retry, though an alarm reports it
 - Related alerts arrive as separate emails, with no correlation
 
 ## Repository

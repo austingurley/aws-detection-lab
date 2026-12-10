@@ -1,0 +1,14 @@
+# Checks this lab deliberately skips, and why.
+framework: [terraform]
+compact: true
+quiet: true
+skip-check:
+  - CKV_AWS_26   # SNS KMS key: alarms can't use the free key; a custom one costs $1 a month
+  - CKV_AWS_158  # Log group KMS key: costs $1 a month
+  - CKV_AWS_173  # Lambda variable KMS key: the only variable is a topic ARN, not a secret
+  - CKV_AWS_338  # Lambda logs kept 1 year: 30 days is enough for debugging
+  - CKV_AWS_115  # Reserved concurrency: not possible under this account's limit of 10
+  - CKV_AWS_116  # Dead letter queue: known gap; an alarm reports failures, but lost events aren't queued
+  - CKV_AWS_117  # Lambda in a VPC: it reaches no private resources
+  - CKV_AWS_50   # X-Ray tracing: unneeded for one function
+  - CKV_AWS_272  # Code signing: out of scope for a lab
