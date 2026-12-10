@@ -2,7 +2,7 @@
 
 [![checks](https://github.com/austingurley/aws-detection-lab/actions/workflows/checks.yml/badge.svg)](https://github.com/austingurley/aws-detection-lab/actions/workflows/checks.yml)
 
-A cloud SOC lab built with Terraform and Python. It detects suspicious AWS activity, maps it to MITRE ATT&CK, and emails an alert. I tested it with simulated attacks and wrote up the [incident report](docs/incident-report-001.md).
+A cloud SOC lab built with Terraform and Python. It detects suspicious AWS activity, maps it to MITRE ATT&CK, and emails an alert. I tested it with simulated attacks and wrote [incident reports](#incident-reports) on the results.
 
 **Result:** all 5 detections fired. The 4 tested through the full pipeline alerted in 37 seconds to 2.5 minutes.
 
@@ -28,7 +28,7 @@ CloudTrail and its log group come from [`aws-security-foundation`](https://githu
 | DET-004 | Security group opened to the internet | High | T1686.001 Cloud Firewall | 2m 10s |
 | DET-005 | Administrator permissions granted | High | T1098.003 Additional Cloud Roles | 37s |
 
-Times come from one test run and measure the CloudTrail event time to Lambda sending the alert.
+Times come from the scripted test in report 001 and measure the CloudTrail event time to Lambda sending the alert.
 
 \* Tested with a synthetic event sent straight to Lambda, to avoid using the root login.
 
@@ -37,6 +37,14 @@ Times come from one test run and measure the CloudTrail event time to Lambda sen
 ![Email alert for DET-003, CloudTrail logging changed](docs/screenshots/det-003-cloudtrail.png)
 
 The caller is redacted. All five alerts are in [`docs/screenshots`](docs/screenshots).
+
+## Incident reports
+
+| Report | What happened | Outcome |
+|---|---|---|
+| [001](docs/incident-report-001.md) | Scripted multi-step attack: new credentials, log tampering, open firewall, admin access | All alerts fired |
+| [002](docs/incident-report-002.md) | Manual attempt to stop CloudTrail logging | Attempt failed, investigated and closed |
+| [003](docs/incident-report-003.md) | SSH manually opened to the internet | Contained in under 11 minutes |
 
 ## Design decisions
 
@@ -61,7 +69,7 @@ The caller is redacted. All five alerts are in [`docs/screenshots`](docs/screens
 | `src/` | Detection rules and the Lambda handler |
 | `tests/` | Unit tests, including cases that must not alert |
 | `queries/` | CloudWatch Logs Insights queries for investigation |
-| `docs/` | Incident report and response playbooks |
+| `docs/` | Incident reports, response playbooks and screenshots |
 | `*.tf` | Infrastructure |
 
 ## Run it
